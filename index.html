@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAKUGA STUDIO — 2D Anime Production &amp; Cel Animation Suite</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-studio">
+  <div id="app" class="app-shell">
+    <!-- Top Production Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="Sakuga Studio — 2D Anime Production Suite">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="22" height="22">
+              <rect x="2" y="4" width="24" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+              <circle cx="14" cy="7.5" r="1.4" fill="currentColor"/>
+              <rect x="7.5" y="6.3" width="2.4" height="2.4" rx="1" fill="currentColor"/>
+              <rect x="18.1" y="6.3" width="2.4" height="2.4" rx="1" fill="currentColor"/>
+              <path d="M7 19.5 L12.2 12 L15.8 16.5 L21 11.5" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">SAKUGA <span class="brand-sub">STUDIO</span></span>
+            <span class="brand-jp">作画スタジオ</span>
+          </div>
+        </div>
+
+        <div class="cut-badge-group">
+          <input id="projectTitleInput" class="project-title-input" type="text" value="EP01 · Cut 01 — Rooftop Wind" aria-label="Project or cut title" title="Click to rename current cut">
+          <span id="saveIndicator" class="save-indicator" title="Autosaved locally">● Saved</span>
+        </div>
+      </div>
+
+      <!-- Workflow Mode Switcher -->
+      <nav class="workspace-tabs" aria-label="Studio workspace views">
+        <button class="ws-tab active" data-view="studio" id="tabStudio">
+          <svg viewBox="0 0 20 20" width="15" height="15"><rect x="2" y="3" width="16" height="11" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 17h16M6 17v-3M14 17v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Desk</span>
+          <span class="jp-mini">作画</span>
+        </button>
+        <button class="ws-tab" data-view="storyboard" id="tabStoryboard">
+          <svg viewBox="0 0 20 20" width="15" height="15"><rect x="2" y="3" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Storyboard</span>
+          <span class="jp-mini">絵コンテ</span>
+        </button>
+        <button class="ws-tab" data-view="manga" id="tabManga">
+          <svg viewBox="0 0 20 20" width="15" height="15"><rect x="2.5" y="2" width="15" height="16" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h15M10.5 8L8.5 18" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Manga</span>
+          <span class="jp-mini">漫画</span>
+        </button>
+        <button class="ws-tab" data-view="colors" id="tabColors">
+          <svg viewBox="0 0 20 20" width="15" height="15"><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-1-.5-1.3-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6h2a3.2 3.2 0 0 0 3.2-3.2c0-3.4-3.4-6.1-7.7-6.1z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="9" r="1.1" fill="currentColor"/><circle cx="10" cy="6.8" r="1.1" fill="currentColor"/><circle cx="13.5" cy="8.6" r="1.1" fill="currentColor"/></svg>
+          <span>Color Sheet</span>
+          <span class="jp-mini">色彩設計</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="action-pill-group">
+          <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M7.5 6L3.5 10l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 10h8a4 4 0 0 1 0 8h-1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Redo">
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M12.5 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 10H8a4 4 0 0 0 0 8h1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <button id="btnSamples" class="top-btn" title="Load built-in anime cuts or start a new project">
+          <svg viewBox="0 0 20 20" width="14" height="14"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h4l1.5 1.8h5.5A1.5 1.5 0 0 1 17 7.3v7.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Cuts</span>
+        </button>
+
+        <button id="btnShortcuts" class="icon-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+          <svg viewBox="0 0 20 20" width="16" height="16"><rect x="2" y="5" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h1M8 8h1M11 8h1M14 8h1M6 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+
+        <button id="btnThemeToggle" class="icon-btn" title="Switch Light Desk / Dark Studio theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+
+        <button id="btnExport" class="top-btn btn-accent">
+          <svg viewBox="0 0 20 20" width="14" height="14"><path d="M10 3v9.5M6.5 9l3.5 3.5L13.5 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14v1.5A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STUDIO DESK VIEW -->
+    <main id="viewStudio" class="studio-view active">
+      <!-- Left Vertical Tool Rail -->
+      <aside class="tool-rail" aria-label="Drawing tools">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="gpen" title="G-Pen Ink (B) — Tapered dynamic anime lineart">
+            <svg viewBox="0 0 24 24"><path d="M18.5 3.5l2 2-9.5 9.5-4.5 2 2-4.5 10-9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.5 17l-2.5 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="11.2" cy="12.8" r="1.1" fill="currentColor"/></svg>
+            <span class="tool-key">B</span>
+          </button>
+          <button class="tool-btn" data-tool="pencil" title="Genga Pencil (P) — Rough textured drafting lead">
+            <svg viewBox="0 0 24 24"><path d="M4 20l4.5-1.2L19.5 7.8a1.8 1.8 0 0 0 0-2.5l-.8-.8a1.8 1.8 0 0 0-2.5 0L5.2 15.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 6.5l3 3" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span class="tool-key">P</span>
+          </button>
+          <button class="tool-btn" data-tool="maru" title="Maru-Pen (M) — Crisp fine eyes &amp; detail lines">
+            <svg viewBox="0 0 24 24"><path d="M5 19l6-6M13 4l7 7-6 6-7-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.5 20.5L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="tool-key">M</span>
+          </button>
+          <button class="tool-btn" data-tool="marker" title="Cel Wash Marker (W) — Soft shadow &amp; highlight tint">
+            <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="11" rx="2" transform="rotate(45 12 9.5)" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 19.5l3.5-1-2.5-2.5z" fill="currentColor"/></svg>
+            <span class="tool-key">W</span>
+          </button>
+          <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+            <svg viewBox="0 0 24 24"><path d="M16 4l4 4-9.5 9.5a2 2 0 0 1-1.4.6H5.5l-2-2a2 2 0 0 1 0-2.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 11l4 4M11 18h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span class="tool-key">E</span>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-tool="fill" title="Cel Paint Bucket (G) — Gap-closing anime flood fill">
+            <svg viewBox="0 0 24 24"><path d="M7.5 11.5L13 6l5 5-5.5 5.5a2 2 0 0 1-2.8 0L7.5 14.3a2 2 0 0 1 0-2.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.5 3.5l3 3M19 14.5s2 2.4 2 3.8a2 2 0 1 1-4 0c0-1.4 2-3.8 2-3.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>
+            <span class="tool-key">G</span>
+          </button>
+          <button class="tool-btn" data-tool="tone" title="Screentone Brush (T) — Halftone manga/anime texture">
+            <svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="17" cy="7" r="1.5" fill="currentColor"/><circle cx="9.5" cy="12" r="1.8" fill="currentColor"/><circle cx="14.5" cy="12" r="1.8" fill="currentColor"/><circle cx="7" cy="17" r="2.1" fill="currentColor"/><circle cx="12" cy="17" r="2.1" fill="currentColor"/><circle cx="17" cy="17" r="2.1" fill="currentColor"/></svg>
+            <span class="tool-key">T</span>
+          </button>
+          <button class="tool-btn" data-tool="speedline" title="Focus / Speed Line Stamp (S) — One-click Shuchu-sen">
+            <svg viewBox="0 0 24 24"><path d="M12 2l1 5.5M12 22l-1-5.5M2 12l5.5 1M22 12l-5.5-1M4.8 4.8l4.2 4.2M19.2 19.2L15 15M19.2 4.8L15 9M4.8 19.2L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span class="tool-key">S</span>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-tool="line" title="Drafting Line (L)">
+            <svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="5" cy="19" r="1.8" fill="currentColor"/><circle cx="19" cy="5" r="1.8" fill="currentColor"/></svg>
+            <span class="tool-key">L</span>
+          </button>
+          <button class="tool-btn" data-tool="rect" title="Panel / Box Shape (U)">
+            <svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="tool-key">U</span>
+          </button>
+          <button class="tool-btn" data-tool="ellipse" title="Circle / Head Guide (C)">
+            <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7.5" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="tool-key">C</span>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-tool="move" title="Move / Nudge Cel (V)">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tool-key">V</span>
+          </button>
+          <button class="tool-btn" data-tool="eyedropper" title="Color Eyedropper (I)">
+            <svg viewBox="0 0 24 24"><path d="M14 5l5 5M16.5 4.5a2.1 2.1 0 0 1 3 3l-2.3 2.3L14.2 6.8zM14.5 9.5L7 17l-2.5 2.5L4 20l.5-.5L7 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tool-key">I</span>
+          </button>
+          <button class="tool-btn" data-tool="hand" title="Pan Canvas (H or Middle-drag)">
+            <svg viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5m0-6a1.5 1.5 0 0 1 3 0v6m0-5a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2-3a1.5 1.5 0 0 1 2.4-1.8L8 14z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span class="tool-key">H</span>
+          </button>
+        </div>
+
+        <!-- Active Color Well at bottom of rail -->
+        <div class="rail-footer">
+          <div class="color-wells" title="Primary &amp; Secondary Ink (X to swap)">
+            <button id="swapColorBtn" class="well-secondary" aria-label="Swap secondary color"></button>
+            <button id="primaryColorWell" class="well-primary" aria-label="Primary brush color"></button>
+          </div>
+          <div class="pencil-quick-dots" title="Classic Genga rough pencil leads">
+            <button class="lead-dot" data-color="#1b1c24" style="background:#1b1c24" title="Sumi Ink Black"></button>
+            <button class="lead-dot" data-color="#e13b4e" style="background:#e13b4e" title="Genga Red Lead (赤鉛筆)"></button>
+            <button class="lead-dot" data-color="#2a7cd6" style="background:#2a7cd6" title="Genga Blue Lead (青鉛筆)"></button>
+            <button class="lead-dot" data-color="#2ba36a" style="background:#2ba36a" title="Shadow Green Lead (緑鉛筆)"></button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Stage & Contextual Tool Bar -->
+      <section class="stage-column">
+        <!-- Contextual Brush Options Strip -->
+        <div class="context-bar" id="contextBar">
+          <div class="ctx-group">
+            <span id="activeToolBadge" class="ctx-badge">G-PEN</span>
+            <label class="ctx-control" title="Brush size ([ / ] keys)">
+              <span>Size</span>
+              <input type="range" id="brushSizeRange" min="1" max="120" value="6">
+              <span id="brushSizeVal" class="ctx-val">6px</span>
+            </label>
+            <label class="ctx-control" title="Opacity">
+              <span>Opacity</span>
+              <input type="range" id="brushOpacityRange" min="5" max="100" value="100">
+              <span id="brushOpacityVal" class="ctx-val">100%</span>
+            </label>
+            <label class="ctx-control" id="ctxStabilizerWrap" title="Stroke stabilizer / lazy smoothing for silky anime curves">
+              <span>Smooth</span>
+              <input type="range" id="brushSmoothRange" min="0" max="10" value="4">
+              <span id="brushSmoothVal" class="ctx-val">4</span>
+            </label>
+          </div>
+
+          <div class="ctx-group ctx-dynamic" id="ctxDynamicOptions">
+            <!-- Populated per tool: Fill tolerance / Ref All, Tone density, Speedline style -->
+          </div>
+
+          <div class="ctx-group ctx-right">
+            <button id="btnSymmetry" class="ctx-toggle" title="Toggle X-Axis Symmetry (mirror front-view character drawings)">
+              <svg viewBox="0 0 18 18" width="13" height="13"><path d="M9 2v14M6 5L2.5 9 6 13M12 5l3.5 4L12 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Mirror</span>
+            </button>
+            <button id="btnClearCel" class="ctx-btn" title="Clear active cel (Delete)">Clear</button>
+            <button id="btnFlipCelH" class="ctx-btn" title="Flip drawing horizontally">Flip H</button>
+          </div>
+        </div>
+
+        <!-- Main Viewport Stage -->
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="stage-bg-pattern"></div>
+
+          <div class="stage-frame-wrap" id="stageFrameWrap">
+            <!-- Authentic Japanese Anime Peg Bar (タップ) -->
+            <div class="peg-bar" id="pegBar" aria-hidden="true">
+              <span class="peg-slot peg-left"></span>
+              <span class="peg-hole-center"></span>
+              <span class="peg-slot peg-right"></span>
+              <span class="peg-meta" id="pegMeta">CUT 01 · 1280×720 · 12 FPS</span>
+            </div>
+
+            <!-- Composited Render Stack -->
+            <div class="canvas-sheet" id="canvasSheet">
+              <canvas id="displayCanvas" width="1280" height="720"></canvas>
+              <canvas id="overlayCanvas" width="1280" height="720"></canvas>
+            </div>
+          </div>
+
+          <!-- Brush Preview Ring -->
+          <div id="brushCursor" class="brush-cursor" aria-hidden="true"></div>
+
+          <!-- Floating Canvas HUD -->
+          <div class="stage-hud" id="stageHud">
+            <button id="btnZoomOut" class="hud-btn" title="Zoom out">−</button>
+            <button id="btnZoomReset" class="hud-readout" title="Fit canvas to viewport (0)">100%</button>
+            <button id="btnZoomIn" class="hud-btn" title="Zoom in">+</button>
+            <span class="hud-sep"></span>
+            <button id="btnRotateLeft" class="hud-btn" title="Rotate desk −15°">↺</button>
+            <button id="btnRotateReset" class="hud-readout" title="Reset desk rotation">0°</button>
+            <button id="btnRotateRight" class="hud-btn" title="Rotate desk +15°">↻</button>
+            <span class="hud-sep"></span>
+            <button id="btnViewFlip" class="hud-btn" title="Flip viewport horizontally to check symmetry (F)">⇄</button>
+            <button id="btnGuides" class="hud-btn active" title="Toggle field guide &amp; peg bar">⊞</button>
+            <button id="btnOnionSkin" class="hud-btn" title="Toggle Onion Skin / Light Table (O)">◎</button>
+            <select id="paperTintSelect" class="hud-select" title="Animation desk backlight / paper tone">
+              <option value="white">White</option>
+              <option value="warm">Cream</option>
+              <option value="lighttable">Light Box</option>
+              <option value="dark">Night</option>
+              <option value="alpha">Checker</option>
+            </select>
+            <span class="hud-sep"></span>
+            <span id="frameHudReadout" class="hud-frame">F 01 / 16</span>
+          </div>
+
+          <!-- Camera Mode Banner when active -->
+          <div id="liveFxBadge" class="live-fx-badge hidden">COMP FX ON</div>
+        </div>
+      </section>
+
+      <!-- Right Inspector Column -->
+      <aside class="inspector-panel">
+        <div class="inspector-tabs">
+          <button class="insp-tab active" data-insp="layers">Layers</button>
+          <button class="insp-tab" data-insp="color">Color</button>
+          <button class="insp-tab" data-insp="fx">Comp FX</button>
+        </div>
+
+        <!-- Tab 1: Layers (Cel Stack) -->
+        <div class="insp-pane active" id="inspLayers">
+          <div class="pane-header">
+            <span class="pane-title">Cel Stack <span class="jp-mini">セル</span></span>
+            <div class="pane-actions">
+              <button id="btnAddLayer" class="mini-btn" title="Add new cel layer">+ Layer</button>
+              <button id="btnDupLayer" class="mini-btn" title="Duplicate active layer">Dup</button>
+              <button id="btnDelLayer" class="mini-btn danger" title="Delete active layer">×</button>
+            </div>
+          </div>
+
+          <div class="layer-props">
+            <label class="prop-row">
+              <span>Blend</span>
+              <select id="layerBlendSelect">
+                <option value="source-over">Normal</option>
+                <option value="multiply">Multiply (Shadow)</option>
+                <option value="screen">Screen (Glow)</option>
+                <option value="lighter">Add (Bloom)</option>
+                <option value="overlay">Overlay</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Opacity</span>
+              <input type="range" id="layerOpacityRange" min="0" max="100" value="100">
+              <span id="layerOpacityVal" class="ctx-val">100%</span>
+            </label>
+          </div>
+
+          <ul id="layerList" class="layer-list" role="listbox" aria-label="Animation cel layers"></ul>
+
+          <!-- Quick Cel Actions -->
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Quick Cel Tools</span>
+          </div>
+          <div class="quick-action-grid">
+            <button id="btnNewKeyCel" class="quick-btn" title="Create blank keyframe cel on current frame">＋ Key Cel</button>
+            <button id="btnDupCel" class="quick-btn" title="Duplicate cel onto next frame">⧉ Duplicate</button>
+            <button id="btnInbetween" class="quick-btn" title="Insert blank in-between frame after current">◇ In-Between</button>
+            <button id="btnClearHold" class="quick-btn" title="Insert empty transparent break cell">⊘ Blank Cut</button>
+            <button id="btnStampFocus" class="quick-btn" title="Generate radial anime Focus Lines (集中線) on layer">✦ Focus Lines</button>
+            <button id="btnImpactFrame" class="quick-btn" title="Paint dramatic anime Impact Flash frame">⚡ Impact FX</button>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Onion Skin <span class="jp-mini">透かし</span></span>
+            <label class="switch-mini"><input type="checkbox" id="onionEnabledCheck"><span></span></label>
+          </div>
+          <div class="onion-controls">
+            <label class="prop-row">
+              <span class="tag-prev">Prev</span>
+              <input type="range" id="onionPrevRange" min="0" max="4" value="2">
+              <span id="onionPrevVal" class="ctx-val">2f</span>
+            </label>
+            <label class="prop-row">
+              <span class="tag-next">Next</span>
+              <input type="range" id="onionNextRange" min="0" max="4" value="1">
+              <span id="onionNextVal" class="ctx-val">1f</span>
+            </label>
+            <label class="prop-row">
+              <span>Alpha</span>
+              <input type="range" id="onionOpacityRange" min="10" max="75" value="32">
+              <span id="onionOpacityVal" class="ctx-val">32%</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab 2: Color Picker & Quick Anime Palette -->
+        <div class="insp-pane" id="inspColor">
+          <div class="pane-header">
+            <span class="pane-title">Color &amp; Cel Ramp</span>
+            <button id="btnGenCelRamp" class="mini-btn accent">Auto Ramp</button>
+          </div>
+
+          <div class="color-picker-block">
+            <div class="color-preview-row">
+              <input type="color" id="nativeColorInput" value="#1b1c24" aria-label="Pick color">
+              <div class="color-hex-meta">
+                <input type="text" id="hexColorInput" value="#1B1C24" maxlength="7" aria-label="Hex color code">
+                <span class="color-hint">Base ink / flat cel color</span>
+              </div>
+            </div>
+            <div class="cel-ramp-strip" id="celRampStrip" aria-label="Generated anime cel shading ramp"></div>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Active Palette</span>
+            <select id="palettePresetSelect" class="mini-select" aria-label="Choose anime color palette">
+              <option value="twilight">Twilight Shounen</option>
+              <option value="ova90s">90s Cel OVA</option>
+              <option value="ghibli">Pastoral Film</option>
+              <option value="cyber">Neon Cyberpunk</option>
+              <option value="noir">Ink &amp; Vermilion</option>
+              <option value="genga">Genga Drafting</option>
+            </select>
+          </div>
+          <div id="swatchGrid" class="swatch-grid"></div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Recent Colors</span>
+            <button id="btnSaveSwatch" class="mini-btn">+ Pin</button>
+          </div>
+          <div id="recentSwatches" class="swatch-grid compact"></div>
+        </div>
+
+        <!-- Tab 3: Compositing FX & Camera (撮影) -->
+        <div class="insp-pane" id="inspFx">
+          <div class="pane-header">
+            <span class="pane-title">Camera Move <span class="jp-mini">カメラ</span></span>
+            <label class="switch-mini"><input type="checkbox" id="fxEnabledCheck" checked><span></span></label>
+          </div>
+          <div class="fx-section">
+            <label class="prop-row">
+              <span>Preset</span>
+              <select id="cameraPresetSelect">
+                <option value="static">Static Tripod</option>
+                <option value="push">Slow Push In</option>
+                <option value="pull">Slow Pull Out</option>
+                <option value="panR">Pan Left → Right</option>
+                <option value="panL">Pan Right → Left</option>
+                <option value="shake">Action Impact Shake</option>
+                <option value="drift">Handheld Breath</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Amount</span>
+              <input type="range" id="cameraAmountRange" min="0" max="100" value="40">
+              <span id="cameraAmountVal" class="ctx-val">40%</span>
+            </label>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Post-FX <span class="jp-mini">撮影処理</span></span>
+          </div>
+          <div class="fx-section">
+            <label class="prop-row">
+              <span>Bloom Glow</span>
+              <input type="range" id="fxBloomRange" min="0" max="100" value="28">
+              <span id="fxBloomVal" class="ctx-val">28%</span>
+            </label>
+            <label class="prop-row">
+              <span>Film Grain</span>
+              <input type="range" id="fxGrainRange" min="0" max="100" value="18">
+              <span id="fxGrainVal" class="ctx-val">18%</span>
+            </label>
+            <label class="prop-row">
+              <span>Vignette</span>
+              <input type="range" id="fxVignetteRange" min="0" max="100" value="32">
+              <span id="fxVignetteVal" class="ctx-val">32%</span>
+            </label>
+            <label class="prop-row">
+              <span>Color Grade</span>
+              <select id="fxGradeSelect">
+                <option value="none">Clean Digital</option>
+                <option value="sunset">Sunset Amber</option>
+                <option value="ova">90s Cel Warmth</option>
+                <option value="cyber">Neon Cyan/Magenta</option>
+                <option value="noir">High-Contrast Ink</option>
+              </select>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="fxLetterboxCheck">
+              <span>Cinema Letterbox (2.39:1)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="fxHalftoneOverlayCheck">
+              <span>Subtle Print Texture</span>
+            </label>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Studio Sound <span class="jp-mini">音響</span></span>
+          </div>
+          <div class="fx-section">
+            <label class="check-row">
+              <input type="checkbox" id="soundClickCheck">
+              <span>Exposure Metronome Click</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="soundAutoFxCheck" checked>
+              <span>Play Timeline SE Cues</span>
+            </label>
+            <div class="audio-upload-row">
+              <button id="btnLoadAudio" class="quick-btn" style="width:100%">♪ Import Audio Track (.mp3 / .wav)</button>
+              <input type="file" id="audioFileInput" accept="audio/*" hidden>
+              <div id="audioTrackInfo" class="audio-track-info hidden"></div>
+            </div>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header">
+            <span class="pane-title">Cut Sheet Info</span>
+          </div>
+          <div class="fx-section">
+            <textarea id="cutMemoInput" class="cut-memo" rows="3" placeholder="Director note, lip-sync timing, or sakuga memo..."></textarea>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Animation Timeline & Japanese X-Sheet Dock -->
+      <section class="timeline-dock" aria-label="Animation timeline and exposure sheet">
+        <div class="timeline-toolbar">
+          <div class="transport-group">
+            <button id="btnFirstFrame" class="tr-btn" title="First frame (Home)">⏮</button>
+            <button id="btnPrevFrame" class="tr-btn" title="Previous frame (← / ,)">⏴</button>
+            <button id="btnPlayPause" class="tr-btn tr-play" title="Play / Pause (Space)">▶</button>
+            <button id="btnNextFrame" class="tr-btn" title="Next frame (→ / .)">⏵</button>
+            <button id="btnLastFrame" class="tr-btn" title="Last frame (End)">⏭</button>
+            <button id="btnLoopToggle" class="tr-btn active" title="Loop playback">⟳</button>
+          </div>
+
+          <div class="timing-group">
+            <span id="timecodeDisplay" class="timecode">01 · 00:00.0</span>
+            <label class="mini-label" title="Playback frame rate (24fps full, 12fps on 2s, 8fps on 3s)">
+              <span>FPS</span>
+              <select id="fpsSelect">
+                <option value="24">24</option>
+                <option value="12" selected>12</option>
+                <option value="8">8</option>
+                <option value="6">6</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label class="mini-label" title="Total frames in this cut">
+              <span>Len</span>
+              <input type="number" id="frameCountInput" min="2" max="120" value="16">
+            </label>
+            <button id="btnHoldMinus" class="mini-btn" title="Shorten exposure hold">− Hold</button>
+            <button id="btnHoldPlus" class="mini-btn" title="Extend exposure hold (+1 frame)">＋ Hold</button>
+            <button id="btnAddFrame" class="mini-btn accent" title="Append new frame">+ Frame</button>
+          </div>
+
+          <div class="tl-right-group">
+            <div class="tl-view-switch" role="tablist" aria-label="Timeline mode">
+              <button class="tl-mode-btn active" data-tl="timeline" title="Horizontal multi-track cel timeline">Timeline</button>
+              <button class="tl-mode-btn" data-tl="xsheet" title="Authentic Japanese X-Sheet / Timesheet (タイムシート)">X-Sheet <span class="jp-mini">表</span></button>
+            </div>
+            <button id="btnAddCue" class="mini-btn" title="Attach a sound/FX cue to the current frame">♪ SE Cue</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Timeline View -->
+        <div class="timeline-body active" id="tlHorizontalWrap">
+          <div class="tl-track-headers" id="tlTrackHeaders"></div>
+          <div class="tl-grid-scroll" id="tlGridScroll">
+            <div class="tl-ruler" id="tlRuler"></div>
+            <div class="tl-tracks" id="tlTracks"></div>
+            <div class="tl-cue-row" id="tlCueRow"></div>
+          </div>
+        </div>
+
+        <!-- Japanese X-Sheet (Exposure Sheet) View -->
+        <div class="timeline-body" id="tlXSheetWrap">
+          <div class="xsheet-scroll" id="xsheetScroll">
+            <table class="xsheet-table" id="xsheetTable"></table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- STORYBOARD VIEW (絵コンテ) -->
+    <main id="viewStoryboard" class="sub-view">
+      <div class="sub-view-header">
+        <div>
+          <h2>Storyboard Sheet <span class="jp-accent">絵コンテ</span></h2>
+          <p class="sub-view-desc">Plan cuts, timing, dialogue, and camera moves across your sequence. Click any panel to load or sync thumbnails from the desk.</p>
+        </div>
+        <div class="sub-view-actions">
+          <button id="btnSbAddCard" class="top-btn">+ Add Cut Panel</button>
+          <button id="btnSbSyncActive" class="top-btn">↻ Refresh Active Thumbnail</button>
+          <button id="btnSbExportPng" class="top-btn btn-accent">Export Sheet PNG</button>
+        </div>
+      </div>
+      <div class="storyboard-grid" id="storyboardGrid"></div>
+    </main>
+
+    <!-- MANGA PANEL COMPOSER VIEW (漫画コマ割り) -->
+    <main id="viewManga" class="sub-view">
+      <div class="sub-view-header manga-header">
+        <div>
+          <h2>Manga Panel Composer <span class="jp-accent">漫画コマ割り</span></h2>
+          <p class="sub-view-desc">Drop anime frames into polygon panel layouts, convert to B&amp;W halftone ink, and add speech bubbles &amp; Japanese SFX.</p>
+        </div>
+        <div class="sub-view-actions">
+          <div id="mangaPageList" class="mg-page-pills"></div>
+          <button id="mgBtnAddPage" class="mini-btn" title="Add new manga page">+ Page</button>
+          <button id="mgBtnDupPage" class="mini-btn" title="Duplicate current page">Dup</button>
+          <button id="mgBtnDelPage" class="mini-btn danger" title="Delete current page">×</button>
+          <select id="mgPaperTone" class="mini-select" title="Paper stock tone">
+            <option value="white">Paper White</option>
+            <option value="cream">Tankobon Cream</option>
+            <option value="shonen">Magazine Tint</option>
+          </select>
+          <button id="mgBtnGuides" class="top-btn active" title="Toggle bleed &amp; reading order guides">Guides</button>
+          <button id="mgBtnAnimate" class="top-btn btn-animate" title="Preview animated manga page PV (Camera Tour, Full Page Live, or All Pages)">▶ Animate</button>
+          <button id="mgBtnExportVideo" class="top-btn btn-video" title="Export whole animated manga page (or all pages) as a single .webm video with audio">🎬 Export Video</button>
+          <button id="mgBtnExportPng" class="top-btn btn-accent">Export Page PNG</button>
+        </div>
+      </div>
+
+      <div class="manga-workspace">
+        <!-- Left Sidebar: Templates & Bubbles -->
+        <aside class="mg-sidebar">
+          <div class="pane-header"><span class="pane-title">Panel Layouts <span class="jp-mini">割</span></span></div>
+          <div id="mangaLayoutGrid" class="mg-layout-grid"></div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header"><span class="pane-title">Speech Bubbles <span class="jp-mini">吹出</span></span></div>
+          <div class="quick-action-grid">
+            <button class="quick-btn" data-add-bubble="speech">◯ Speech</button>
+            <button class="quick-btn" data-add-bubble="shout">✦ Shout</button>
+            <button class="quick-btn" data-add-bubble="thought">☁ Thought</button>
+            <button class="quick-btn" data-add-bubble="whisper">◌ Whisper</button>
+            <button class="quick-btn" data-add-bubble="caption">▭ Caption</button>
+            <button class="quick-btn" data-add-bubble="sfx">⚡ SFX Text</button>
+          </div>
+
+          <div class="pane-divider"></div>
+          <div class="pane-header"><span class="pane-title">SFX Stamps <span class="jp-mini">文字</span></span></div>
+          <div id="mgSfxPresetGrid" class="mg-sfx-grid"></div>
+        </aside>
+
+        <!-- Center Interactive B4 Manga Page -->
+        <div class="mg-stage">
+          <div class="mg-sheet-wrap">
+            <canvas id="mangaCanvas" width="800" height="1131"></canvas>
+          </div>
+          <div class="mg-stage-tip">Click a panel to edit or drag to pan its artwork · Drag bubbles &amp; SFX freely across borders</div>
+        </div>
+
+        <!-- Right Inspector: Selected Panel OR Bubble -->
+        <aside class="mg-sidebar mg-inspector">
+          <div id="mgPanelInspector" class="mg-insp-block">
+            <div class="pane-header">
+              <span class="pane-title" id="mgSelectedPanelBadge">PANEL 1</span>
+              <span class="jp-mini">コマ設定</span>
+            </div>
+            <button id="mgGrabDeskFrame" class="top-btn btn-accent" style="width:100%">⤓ Grab Active Desk Frame</button>
+            <div class="quick-action-grid">
+              <button id="mgUploadPanelImg" class="quick-btn">↑ Upload Art</button>
+              <button id="mgClearPanelImg" class="quick-btn">Clear Panel</button>
+            </div>
+            <input type="file" id="mgPanelFileInput" accept="image/*" hidden>
+
+            <div class="pane-divider"></div>
+            <label class="prop-row">
+              <span>Art Filter</span>
+              <select id="mgPanelFilter">
+                <option value="color">Original Color</option>
+                <option value="bw">Manga B&amp;W Ink</option>
+                <option value="halftone">Screentone Dots</option>
+                <option value="sepia">Flashback Sepia</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Panel FX</span>
+              <select id="mgPanelFx">
+                <option value="none">None</option>
+                <option value="radial">Focus Lines (集中線)</option>
+                <option value="diagonal">Diagonal Speed</option>
+                <option value="horizontal">Horizontal Dash</option>
+                <option value="gradtone">Gradient Tone</option>
+                <option value="dots">Light Halftone</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Border</span>
+              <select id="mgPanelBorder">
+                <option value="solid">Solid Ink</option>
+                <option value="double">Double Frame</option>
+                <option value="none">Borderless Bleed</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Art Zoom</span>
+              <input type="range" id="mgPanelZoom" min="50" max="260" value="100">
+              <span id="mgPanelZoomVal" class="ctx-val">100%</span>
+            </label>
+            <button id="mgResetPan" class="quick-btn" style="width:100%">Center Artwork</button>
+
+            <div class="pane-divider"></div>
+            <div class="pane-header"><span class="pane-title">Page Style</span></div>
+            <label class="prop-row">
+              <span>Line Width</span>
+              <input type="range" id="mgBorderWidth" min="1" max="10" value="4">
+              <span id="mgBorderWidthVal" class="ctx-val">4px</span>
+            </label>
+          </div>
+
+          <div id="mgBubbleInspector" class="mg-insp-block hidden">
+            <div class="pane-header">
+              <span class="pane-title">Bubble / SFX</span>
+              <button id="mgBubbleDone" class="mini-btn">Done</button>
+            </div>
+            <label class="form-field">
+              <span>Dialogue / SFX Text</span>
+              <textarea id="mgBubbleText" class="cut-memo" rows="3"></textarea>
+            </label>
+            <label class="prop-row">
+              <span>Style</span>
+              <select id="mgBubbleKind">
+                <option value="speech">Speech Oval</option>
+                <option value="shout">Shout Spike</option>
+                <option value="thought">Thought Cloud</option>
+                <option value="whisper">Whisper Dashed</option>
+                <option value="caption">Caption Box</option>
+                <option value="sfx">SFX Text Only</option>
+              </select>
+            </label>
+            <label class="prop-row">
+              <span>Font Size</span>
+              <input type="range" id="mgBubbleFontSize" min="10" max="86" value="18">
+              <span id="mgBubbleFontSizeVal" class="ctx-val">18px</span>
+            </label>
+            <label class="prop-row">
+              <span>Width</span>
+              <input type="range" id="mgBubbleWidth" min="10" max="55" value="22">
+            </label>
+            <label class="prop-row">
+              <span>Height</span>
+              <input type="range" id="mgBubbleHeight" min="5" max="36" value="14">
+            </label>
+            <label class="prop-row">
+              <span>Tail Dir</span>
+              <input type="range" id="mgBubbleTail" min="0" max="360" value="115">
+            </label>
+            <label class="prop-row">
+              <span>Rotate</span>
+              <input type="range" id="mgBubbleRot" min="-45" max="45" value="0">
+            </label>
+            <label class="check-row"><input type="checkbox" id="mgBubbleVert"><span>Vertical JP Text (縦書き)</span></label>
+            <label class="check-row"><input type="checkbox" id="mgBubbleInvert"><span>Invert Dark / White Text</span></label>
+            <button id="mgBubbleDelete" class="mini-btn danger" style="height:28px;margin-top:4px">Delete Bubble / SFX</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- COLOR SHEET VIEW (色彩設計) -->
+    <main id="viewColors" class="sub-view">
+      <div class="sub-view-header">
+        <div>
+          <h2>Color Design Sheet <span class="jp-accent">色彩設計</span></h2>
+          <p class="sub-view-desc">Build character color charts with automatic cool-shifted anime cel shadows (1影 / 2影) and warm highlights.</p>
+        </div>
+        <div class="sub-view-actions">
+          <button id="btnColorAddRole" class="top-btn">+ Add Part Swatch</button>
+          <button id="btnColorApplyPalette" class="top-btn btn-accent">Send Ramp to Desk</button>
+        </div>
+      </div>
+      <div class="color-sheet-layout">
+        <div class="color-card-grid" id="colorSheetGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Manga Page Motion-Comic Animator Overlay -->
+  <div id="mgAnimOverlay" class="mg-anim-overlay hidden" role="dialog" aria-modal="true" aria-label="Manga page animation preview">
+    <div class="mg-anim-shell">
+      <div class="mg-anim-topbar">
+        <div class="mg-anim-title">
+          <span class="jp-accent">動漫画</span>
+          <strong>Animated Manga PV</strong>
+          <span id="mgAnimStatus" class="mg-anim-status">Preparing live frames…</span>
+        </div>
+        <div class="mg-anim-modes">
+          <button class="tl-mode-btn active" data-anim-mode="tour" id="mgModeTour">Camera Tour</button>
+          <button class="tl-mode-btn" data-anim-mode="page" id="mgModePage">Whole Page</button>
+          <button class="tl-mode-btn" data-anim-mode="all" id="mgModeAll" title="Stitch all manga pages sequentially into one video">All Pages Reel</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <select id="mgAnimSpeed" class="mini-select" title="Playback / export speed">
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.4">1.4×</option>
+          </select>
+          <button id="mgAnimSeToggle" class="mini-btn active" title="Include synthesized comic SE cues in playback &amp; exported video">♪ SE ON</button>
+          <button id="mgAnimExportWebm" class="top-btn btn-accent" title="Record current mode into a single downloadable .webm video">Export Single Video</button>
+          <button id="mgAnimClose" class="icon-btn" title="Close preview (Esc)" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="mg-anim-stage">
+        <canvas id="mgAnimCanvas" width="800" height="1131"></canvas>
+        <div id="mgAnimLabel" class="mg-anim-badge">PANEL 1</div>
+        <div id="mgRecOverlay" class="mg-rec-overlay hidden">
+          <div class="mg-rec-card">
+            <div class="mg-rec-head">
+              <span class="rec-dot"></span>
+              <strong id="mgRecText">Rendering Full Page Video… 0%</strong>
+            </div>
+            <div class="progress-bar-wrap"><div id="mgRecFill" class="progress-bar-fill"></div></div>
+            <button id="mgRecCancel" class="mini-btn danger" style="align-self:flex-end">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="mg-anim-controls">
+        <button id="mgAnimReplay" class="tr-btn" title="Replay from start">↻</button>
+        <button id="mgAnimPlayPause" class="tr-btn tr-play" title="Play / Pause">⏸</button>
+        <input id="mgAnimScrub" class="mg-anim-scrub" type="range" min="0" max="1000" value="0" aria-label="Animation progress">
+        <span id="mgAnimTime" class="timecode">0.0s / 8.0s</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Classic script load order for zero-build file:// compatibility -->
+  <script src="state.js"></script>
+  <script src="brushes.js"></script>
+  <script src="renderer.js"></script>
+  <script src="samples.js"></script>
+  <script src="export.js"></script>
+  <script src="manga.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
